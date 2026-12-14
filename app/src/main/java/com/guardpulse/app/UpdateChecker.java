@@ -4,7 +4,9 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.DownloadManager;
 import android.content.Context;
+import android.content.BroadcastReceiver;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
@@ -13,6 +15,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
 import android.widget.Toast;
+import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
 import org.json.JSONObject;
 import java.io.BufferedReader;
@@ -121,9 +124,23 @@ public class UpdateChecker {
             req.setDescription("Memuat turun update...");
             req.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
             req.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, "GuardPulse-v" + ver + ".apk");
-            DownloadManager dm = (DownloadManager) act.getSystemService(Context.DOWNLOAD_SERVICE);
-            long id = dm.enqueue(req);
-            Toast.makeText(act, "Muat turun bermula... buka fail APK bila siap", Toast.LENGTH_LONG).show();
+            final DownloadManager dm = (DownloadManager) act.getSystemService(Context.DOWNLOAD_SERVICE);
+            final long id = dm.enqueue(req);
+            final Context app = act.getApplicationContext();
+            BroadcastReceiver done = new BroadcastReceiver() {
+                @Override public void onReceive(Context c, Intent i) {
+                    if (i.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1) != id) return;
+                    try { app.unregisterReceiver(this); } catch (Exception ignored) { }
+                    Uri u = dm.getUriForDownloadedFile(id);
+                    if (u == null) return;
+                    try {
+                        c.startActivity(new Intent(Intent.ACTION_VIEW).setDataAndType(u, "application/vnd.android.package-archive")
+                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION));
+                    } catch (Exception ignored) { }
+                }
+            };
+            ContextCompat.registerReceiver(app, done, new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE), ContextCompat.RECEIVER_EXPORTED);
+            Toast.makeText(act, "Memuat turun... installer akan dibuka sendiri. Jika tidak, tekan notifikasi muat turun.", Toast.LENGTH_LONG).show();
         } catch (Exception e) {
             act.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
         }

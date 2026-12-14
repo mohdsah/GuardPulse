@@ -62,12 +62,14 @@ public class MainActivity extends Activity implements LocationListener {
         View.OnClickListener openProfile = v -> { drawer.closeDrawers(); startActivity(new Intent(this, ProfileActivity.class)); };
         f(R.id.dEditProfile).setOnClickListener(openProfile); f(R.id.dName).setOnClickListener(openProfile); findViewById(R.id.dLogo).setOnClickListener(openProfile);
         styleBtn(f(R.id.dEditProfile));
-        f(R.id.dUpdate).setOnClickListener(v -> Toast.makeText(this, "Versi 1.9 - terkini", Toast.LENGTH_SHORT).show());
+        f(R.id.dUpdate).setOnClickListener(v -> UpdateChecker.check(this, false));
         f(R.id.dTestRonda).setOnClickListener(v -> { testRonda(); drawer.closeDrawers(); });
         f(R.id.dAlarmPerm).setOnClickListener(v -> {
             if (Build.VERSION.SDK_INT >= 31) startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + getPackageName())));
             else Toast.makeText(this, "Tidak perlu pada Android ini", Toast.LENGTH_SHORT).show();
         });
+        View.OnClickListener openGallery = v -> { drawer.closeDrawers(); startActivity(new Intent(this, GalleryActivity.class)); };
+        f(R.id.btnGallery).setOnClickListener(openGallery); f(R.id.dGallery).setOnClickListener(openGallery);
         f(R.id.dStopSound).setOnClickListener(v -> { AlarmSoundService.stop(this); Toast.makeText(this, "Bunyi alarm dihentikan", Toast.LENGTH_SHORT).show(); });
         f(R.id.dPopupPerm).setOnClickListener(v -> {
             NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
@@ -83,7 +85,7 @@ public class MainActivity extends Activity implements LocationListener {
                 .setPositiveButton("Ya", (d, w) -> { sp.edit().putBoolean("loggedin", false).putBoolean("onduty", false).apply(); startActivity(new Intent(this, LoginActivity.class)); finish(); })
                 .setNegativeButton("Batal", null).show());
         f(R.id.dExit).setOnClickListener(v -> finishAffinity());
-        for (int id : new int[]{R.id.btnPickSound, R.id.btnTestSound, R.id.btnShare, R.id.btnReport, R.id.dReport, R.id.dPopupPerm, R.id.dStopSound}) styleBtn(f(id));
+        for (int id : new int[]{R.id.btnPickSound, R.id.btnTestSound, R.id.btnShare, R.id.btnReport, R.id.dReport, R.id.dPopupPerm, R.id.dStopSound, R.id.btnGallery, R.id.dGallery}) styleBtn(f(id));
         for (int id : new int[]{R.id.dUpdate, R.id.dTestRonda, R.id.dAlarmPerm, R.id.dBattery, R.id.dLogout, R.id.dExit}) styleBtn(f(id));
         f(R.id.dBattery).setBackgroundResource(R.drawable.btn_out); f(R.id.dBattery).setPadding(0,0,0,0);
         ((TextView) f(R.id.dBattery)).setTextColor(0xFFFFFFFF);
@@ -91,6 +93,8 @@ public class MainActivity extends Activity implements LocationListener {
         if (Build.VERSION.SDK_INT >= 33) requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS, Manifest.permission.ACCESS_FINE_LOCATION}, 1);
         else requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION}, 1);
         refresh(); Ronda.scheduleNext(this); tick();
+        long nowMs = System.currentTimeMillis();
+        if (nowMs - sp.getLong("upd_last", 0) > 12L * 3600 * 1000) { sp.edit().putLong("upd_last", nowMs).apply(); UpdateChecker.check(this, true); }
         handleDuty(getIntent());
         if (getIntent().getBooleanExtra("welcome", false))
             Toast.makeText(this, "Selamat datang, " + sp.getString("name", "") + " 👋", Toast.LENGTH_LONG).show();
@@ -135,15 +139,22 @@ public class MainActivity extends Activity implements LocationListener {
         boolean on = sp.getBoolean("onduty", false);
         if (in && on) { Toast.makeText(this, "Anda sudah masuk kerja", Toast.LENGTH_SHORT).show(); return; }
         if (!in && !on) { Toast.makeText(this, "Anda belum masuk kerja", Toast.LENGTH_SHORT).show(); return; }
+        File raw = new File(getExternalFilesDir(Environment.DIRECTORY_PICTURES), "raw_" + System.currentTimeMillis() + ".jpg");
+        pendingRaw = raw.getAbsolutePath();
+        sp.edit().putString("pend", in ? "in" : "out").putString("pendraw", pendingRaw).apply();
         try {
-            File dir = getExternalFilesDir(Environment.DIRECTORY_PICTURES);
-            File raw = new File(dir, "raw_" + System.currentTimeMillis() + ".jpg");
-            pendingRaw = raw.getAbsolutePath();
-            sp.edit().putString("pend", in ? "in" : "out").putString("pendraw", pendingRaw).apply();
+            startActivityForResult(new Intent(this, CameraActivity.class).putExtra("out", pendingRaw), 10);
+        } catch (Exception e) { startSystemCamera(in, raw); }
+    }
+
+    /** Kamera sistem (cadangan jika kamera dalam app tidak berfungsi). Ikut pilihan depan/belakang. */
+    void startSystemCamera(boolean in, File raw) {
+        try {
+            boolean back = sp.getBoolean("cam_back", false);
             Uri u = FileProvider.getUriForFile(this, "com.guardpulse.app.fileprovider", raw);
             Intent i = new Intent(MediaStore.ACTION_IMAGE_CAPTURE).putExtra(MediaStore.EXTRA_OUTPUT, u)
-                    .putExtra("android.intent.extras.CAMERA_FACING", 1).putExtra("android.intent.extras.LENS_FACING_FRONT", 1)
-                    .putExtra("android.intent.extra.USE_FRONT_CAMERA", true)
+                    .putExtra("android.intent.extras.CAMERA_FACING", back ? 0 : 1).putExtra("android.intent.extras.LENS_FACING_FRONT", back ? 0 : 1)
+                    .putExtra("android.intent.extra.USE_FRONT_CAMERA", !back)
                     .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
             startActivityForResult(i, 10);
         } catch (Exception e) {
@@ -151,7 +162,6 @@ public class MainActivity extends Activity implements LocationListener {
             record(in, null);
         }
     }
-
         void finishPhoto(boolean in) {
         final String raw = sp.getString("pendraw", null);
         if (raw == null) return;
@@ -170,7 +180,7 @@ public class MainActivity extends Activity implements LocationListener {
         new Thread(() -> {
             try {
                 Bitmap bm = PhotoStamp.stamp(this, raw, lines, now, ok);
-                File out = new File(getExternalFilesDir(Environment.DIRECTORY_PICTURES), "GP_" + new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(now) + ".jpg");
+                File out = new File(GalleryActivity.photoDir(this), "GP_" + new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(now) + (in ? "_MASUK" : "_PULANG") + ".jpg");
                 FileOutputStream fo = new FileOutputStream(out); bm.compress(Bitmap.CompressFormat.JPEG, 90, fo); fo.close();
                 new File(raw).delete();
                 saveToGallery(out);
@@ -213,6 +223,7 @@ public class MainActivity extends Activity implements LocationListener {
         if (rq == 10) {
             boolean in = "in".equals(sp.getString("pend", "in"));
             if (rs == RESULT_OK) finishPhoto(in);
+            else if (rs == RESULT_FIRST_USER) startSystemCamera(in, new File(sp.getString("pendraw", "")));
             else Toast.makeText(this, "Gambar dibatalkan, tiada rekod dibuat.", Toast.LENGTH_SHORT).show();
             return;
         }

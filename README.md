@@ -2,7 +2,7 @@
 
 Aplikasi Android untuk pengurusan ronda / patrol keselamatan (security guard patrol management).
 
-**Version:** 1.9 (versionCode 15)  
+**Version:** 2.0 (versionCode 16)  
 **Package:** `com.guardpulse.app`  
 **Min SDK:** 24 | **Target/Compile SDK:** 35
 
@@ -92,3 +92,10 @@ APK: `app/build/outputs/apk/debug/app-debug.apk`
 ---
 
 Repo: https://github.com/mohdsah/GuardPulse
+
+## Baharu dalam v2.0
+
+- Kamera dalam app (CameraX): lalai kamera depan, boleh tukar ke belakang; kamera sistem sebagai cadangan
+- Cap gambar dengan logo PIKM, susun atur dikemas
+- Galeri Gambar: lihat, hantar WhatsApp, padam (satu, banyak, atau lebih 30 hari)
+- Check Update dari GitHub Releases (dengan pemasangan automatik selepas muat turun)

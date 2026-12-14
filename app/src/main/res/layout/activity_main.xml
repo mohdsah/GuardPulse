@@ -49,6 +49,7 @@
 
     <TextView android:id="@+id/btnShare" android:layout_width="match_parent" android:layout_height="52dp" android:gravity="center" android:text="📤  HANTAR KE WHATSAPP" android:textColor="@color/neon" android:textStyle="bold" android:background="@drawable/pill_off" android:layout_marginTop="12dp"/>
     <TextView android:id="@+id/btnReport" android:layout_width="match_parent" android:layout_height="52dp" android:gravity="center" android:text="📝  LAPORAN HARIAN" android:textColor="@color/neon" android:textStyle="bold" android:background="@drawable/pill_off" android:layout_marginTop="10dp"/>
+    <TextView android:id="@+id/btnGallery" android:layout_width="match_parent" android:layout_height="52dp" android:gravity="center" android:text="🖼  GALERI GAMBAR" android:textColor="@color/neon" android:textStyle="bold" android:background="@drawable/pill_off" android:layout_marginTop="10dp"/>
 
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/card_bg" android:padding="16dp" android:layout_marginTop="12dp">
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="RONDA SETERUSNYA" android:textColor="@color/silver" android:textSize="11sp" android:letterSpacing="0.15"/>
@@ -82,6 +83,7 @@
     </LinearLayout>
     <TextView android:id="@+id/tvSound" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/silver" android:textSize="12sp" android:layout_marginTop="6dp"/>
     <TextView android:id="@+id/dReport" android:layout_width="match_parent" android:layout_height="48dp" android:gravity="center" android:text="LAPORAN HARIAN" android:textStyle="bold" android:layout_marginTop="22dp"/>
+    <TextView android:id="@+id/dGallery" android:layout_width="match_parent" android:layout_height="48dp" android:gravity="center" android:text="GALERI GAMBAR" android:textStyle="bold" android:layout_marginTop="10dp"/>
     <TextView android:id="@+id/dUpdate" android:layout_width="match_parent" android:layout_height="48dp" android:gravity="center" android:text="CHECK UPDATE" android:textStyle="bold" android:layout_marginTop="10dp"/>
     <TextView android:id="@+id/dTestRonda" android:layout_width="match_parent" android:layout_height="48dp" android:gravity="center" android:text="TEST RONDA (10 SAAT)" android:textStyle="bold" android:layout_marginTop="10dp"/>
     <TextView android:id="@+id/dStopSound" android:layout_width="match_parent" android:layout_height="48dp" android:gravity="center" android:text="🔇  STOP BUNYI ALARM" android:textStyle="bold" android:layout_marginTop="10dp"/>
@@ -90,7 +92,7 @@
     <TextView android:id="@+id/dBattery" android:layout_width="match_parent" android:layout_height="48dp" android:gravity="center" android:text="DISABLE BATTERY OPTIMIZATION" android:textStyle="bold" android:layout_marginTop="10dp"/>
     <TextView android:id="@+id/dLogout" android:layout_width="match_parent" android:layout_height="48dp" android:gravity="center" android:text="LOG KELUAR" android:textStyle="bold" android:layout_marginTop="26dp"/>
     <TextView android:id="@+id/dExit" android:layout_width="match_parent" android:layout_height="48dp" android:gravity="center" android:text="KELUAR APP" android:textStyle="bold" android:layout_marginTop="10dp"/>
-    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="GuardPulse v1.9" android:textColor="#6B8574" android:textSize="11sp" android:layout_marginTop="22dp"/>
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="GuardPulse v2.0" android:textColor="#6B8574" android:textSize="11sp" android:layout_marginTop="22dp"/>
 </LinearLayout>
 </ScrollView>
 </androidx.drawerlayout.widget.DrawerLayout>
