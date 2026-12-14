@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true" android:fitsSystemWindows="true">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+        <TextView android:id="@+id/pfBack" android:layout_width="44dp" android:layout_height="44dp" android:gravity="center" android:text="←" android:textColor="@color/neon" android:textSize="26sp"/>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="PROFIL SAYA" android:textColor="@color/neon" android:textSize="20sp" android:textStyle="bold" android:letterSpacing="0.1" android:paddingStart="8dp"/>
+    </LinearLayout>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center_horizontal" android:layout_marginTop="14dp">
+        <ImageView android:id="@+id/pfAvatar" android:layout_width="120dp" android:layout_height="120dp" android:scaleType="centerCrop" android:src="@drawable/logo"/>
+        <TextView android:id="@+id/pfPhoto" android:layout_width="wrap_content" android:layout_height="40dp" android:gravity="center" android:paddingStart="22dp" android:paddingEnd="22dp" android:text="TUKAR GAMBAR" android:textStyle="bold" android:layout_marginTop="10dp"/>
+    </LinearLayout>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/card_bg" android:padding="16dp" android:layout_marginTop="18dp">
+        <TextView android:id="@+id/pfId" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/warn" android:textSize="15sp" android:textStyle="bold"/>
+        <TextView android:id="@+id/pfPk" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/warn" android:textSize="15sp" android:textStyle="bold" android:layout_marginTop="4dp"/>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="ID dan status PK tidak boleh diubah." android:textColor="#6B8574" android:textSize="11sp" android:layout_marginTop="4dp"/>
+    </LinearLayout>
+
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="MAKLUMAT" android:textColor="@color/silver" android:textSize="12sp" android:layout_marginTop="18dp"/>
+    <EditText android:id="@+id/pfName" android:layout_width="match_parent" android:layout_height="52dp" android:hint="Nama" android:inputType="textCapCharacters" android:textColor="#FFFFFF" android:textColorHint="#6B8574" android:background="@drawable/edit_bg" android:paddingStart="16dp" android:layout_marginTop="6dp"/>
+    <EditText android:id="@+id/pfSite" android:layout_width="match_parent" android:layout_height="52dp" android:hint="Lokasi tugas" android:inputType="text" android:textColor="#FFFFFF" android:textColorHint="#6B8574" android:background="@drawable/edit_bg" android:paddingStart="16dp" android:layout_marginTop="10dp"/>
+    <EditText android:id="@+id/pfUnit" android:layout_width="match_parent" android:layout_height="52dp" android:hint="Unit / Syarikat" android:inputType="text" android:textColor="#FFFFFF" android:textColorHint="#6B8574" android:background="@drawable/edit_bg" android:paddingStart="16dp" android:layout_marginTop="10dp"/>
+    <EditText android:id="@+id/pfPkGroup" android:layout_width="match_parent" android:layout_height="52dp" android:hint="Unit PK (isi 1 atau 2)" android:inputType="text" android:textColor="#FFFFFF" android:textColorHint="#6B8574" android:background="@drawable/edit_bg" android:paddingStart="16dp" android:layout_marginTop="10dp"/>
+
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="TUKAR KATA LALUAN (PILIHAN)" android:textColor="@color/silver" android:textSize="12sp" android:layout_marginTop="18dp"/>
+    <EditText android:id="@+id/pfOld" android:layout_width="match_parent" android:layout_height="52dp" android:hint="Kata laluan lama" android:inputType="textPassword" android:textColor="#FFFFFF" android:textColorHint="#6B8574" android:background="@drawable/edit_bg" android:paddingStart="16dp" android:layout_marginTop="6dp"/>
+    <EditText android:id="@+id/pfNew" android:layout_width="match_parent" android:layout_height="52dp" android:hint="Kata laluan baharu" android:inputType="textPassword" android:textColor="#FFFFFF" android:textColorHint="#6B8574" android:background="@drawable/edit_bg" android:paddingStart="16dp" android:layout_marginTop="10dp"/>
+
+    <TextView android:id="@+id/pfSave" android:layout_width="match_parent" android:layout_height="56dp" android:gravity="center" android:text="SIMPAN" android:textColor="#04210F" android:textStyle="bold" android:background="@drawable/btn_in" android:layout_marginTop="20dp"/>
+</LinearLayout>
+</ScrollView>
