@@ -7,13 +7,13 @@ on:
     branches: [ main ]
   release:
     types: [ published ]
-  workflow_dispatch:   # boleh trigger manual dari Actions tab
+  workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
     permissions:
-      contents: write   # untuk upload artifact & release
+      contents: write
 
     steps:
       - name: Checkout
@@ -24,27 +24,50 @@ jobs:
         with:
           java-version: '17'
           distribution: 'temurin'
+          cache: gradle
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
+      - name: Install Android packages
+        run: |
+          sdkmanager "platforms;android-35" "build-tools;35.0.0" "platform-tools" || true
+          yes | sdkmanager --licenses || true
+
       - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
+        run: chmod +x gradlew || echo "gradlew not found yet"
+
+      - name: List project files
+        run: |
+          echo "=== Files in repo ==="
+          find . -type f | grep -v '.git' | sort
+          echo "=== End ==="
 
       - name: Build Debug APK
-        run: ./gradlew assembleDebug --stacktrace
+        run: |
+          if [ ! -f ./gradlew ]; then
+            echo "::error::gradlew missing. Project source incomplete."
+            exit 1
+          fi
+          if [ ! -f ./gradle/wrapper/gradle-wrapper.jar ]; then
+            echo "::error::gradle-wrapper.jar missing."
+            exit 1
+          fi
+          ./gradlew assembleDebug --stacktrace
 
       - name: Upload APK Artifact
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: GuardPulse-debug
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: app/build/outputs/apk/debug/*.apk
           retention-days: 30
+          if-no-files-found: warn
 
-      - name: Upload APK to Release (if release created)
-        if: github.event_name == 'release'
+      - name: Upload APK to Release
+        if: github.event_name == 'release' && success()
         uses: softprops/action-gh-release@v2
         with:
-          files: app/build/outputs/apk/debug/app-debug.apk
+          files: app/build/outputs/apk/debug/*.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
