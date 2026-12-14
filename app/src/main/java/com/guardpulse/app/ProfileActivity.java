@@ -33,6 +33,14 @@ public class ProfileActivity extends Activity {
         avatar.setOnClickListener(v -> ph.performClick());
         findViewById(R.id.pfBack).setOnClickListener(v -> finish());
         findViewById(R.id.pfSave).setOnClickListener(v -> save());
+        TextView bk = (TextView) findViewById(R.id.pfBackup);
+        bk.setBackgroundResource(R.drawable.pill_off); bk.setTextColor(0xFF9FE8B4);
+        bk.setOnClickListener(v -> {
+            String code = LoginActivity.backupCode(sp);
+            if (code == null) { toast("Gagal jana kod backup"); return; }
+            ((ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("GuardPulse backup", code));
+            toast("Kod backup disalin. Simpan di tempat selamat (cth: WhatsApp 'Mesej kepada diri sendiri').");
+        });
         showAvatar();
     }
 

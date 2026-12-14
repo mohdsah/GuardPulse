@@ -43,24 +43,33 @@ jobs:
           find . -type f | grep -v '.git' | sort
           echo "=== End ==="
 
-      - name: Build Debug APK
+      - name: Build APK (debug + release, keystore tetap)
+        env:
+          # Pilihan: set secrets ini untuk override keystore dalam repo
+          GP_KS_PASS: ${{ secrets.GP_KS_PASS }}
+          GP_KEY_ALIAS: ${{ secrets.GP_KEY_ALIAS }}
+          GP_KEY_PASS: ${{ secrets.GP_KEY_PASS }}
         run: |
-          if [ ! -f ./gradlew ]; then
-            echo "::error::gradlew missing. Project source incomplete."
-            exit 1
-          fi
-          if [ ! -f ./gradle/wrapper/gradle-wrapper.jar ]; then
-            echo "::error::gradle-wrapper.jar missing."
-            exit 1
-          fi
-          ./gradlew assembleDebug --stacktrace
+          [ -f ./gradlew ] || { echo "::error::gradlew missing."; exit 1; }
+          [ -f ./gradle/wrapper/gradle-wrapper.jar ] || { echo "::error::gradle-wrapper.jar missing."; exit 1; }
+          # env kosong (secret tak diset) -> buang supaya guna default dalam build.gradle
+          for v in GP_KS_PASS GP_KEY_ALIAS GP_KEY_PASS; do [ -z "${!v}" ] && unset $v; done
+          ./gradlew assembleDebug assembleRelease --stacktrace
+
+      - name: Verify signature
+        run: |
+          APKSIGNER=$(ls $ANDROID_HOME/build-tools/*/apksigner | sort -V | tail -1)
+          $APKSIGNER verify --print-certs app/build/outputs/apk/release/*.apk | head -5
+          cp app/build/outputs/apk/release/app-release.apk GuardPulse.apk
 
       - name: Upload APK Artifact
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: GuardPulse-debug
-          path: app/build/outputs/apk/debug/*.apk
+          name: GuardPulse-apk
+          path: |
+            GuardPulse.apk
+            app/build/outputs/apk/debug/*.apk
           retention-days: 30
           if-no-files-found: warn
 
@@ -68,6 +77,6 @@ jobs:
         if: github.event_name == 'release' && success()
         uses: softprops/action-gh-release@v2
         with:
-          files: app/build/outputs/apk/debug/*.apk
+          files: GuardPulse.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

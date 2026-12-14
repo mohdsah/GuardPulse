@@ -113,7 +113,7 @@ public class UpdateChecker {
 
     private static void downloadAndInstall(Activity act, String url, String ver) {
         if (Build.VERSION.SDK_INT >= 26 && !act.getPackageManager().canRequestPackageInstalls()) {
-            act.startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_SOURCE_SETTINGS)
+            act.startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES)
                     .setData(Uri.parse("package:" + act.getPackageName())));
             Toast.makeText(act, "Benarkan pasang dari sumber ini, kemudian cuba semula", Toast.LENGTH_LONG).show();
             return;

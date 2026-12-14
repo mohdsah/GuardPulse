@@ -38,6 +38,7 @@ public class LoginActivity extends Activity {
                 new AlertDialog.Builder(this).setTitle("Daftar akaun baru?").setMessage("Akaun lama pada telefon ini akan diganti.")
                         .setPositiveButton("Teruskan", (d, w) -> { register = true; render(); }).setNegativeButton("Batal", null).show();
             } else if (sp.contains("passhash")) { register = false; render(); }
+            else showRestore();
         });
         go.setOnClickListener(v -> { if (register) doRegister(); else doLogin(); });
         render();
@@ -56,7 +57,7 @@ public class LoginActivity extends Activity {
         extra.setVisibility(register && tetap ? android.view.View.VISIBLE : android.view.View.GONE);
         title.setText(register ? "Daftar akaun " + (tetap ? "PK Tetap" : "Buffer") : "Log masuk • " + sp.getString("name", ""));
         go.setText(register ? "DAFTAR & MASUK" : "LOG MASUK");
-        sw.setText(register ? (sp.contains("passhash") ? "Sudah ada akaun? Log masuk" : "") : "Daftar akaun baru");
+        sw.setText(register ? (sp.contains("passhash") ? "Sudah ada akaun? Log masuk" : "Sudah ada akaun? Pulihkan akaun") : "Daftar akaun baru");
         if (register) { id.setEnabled(false); id.setText(tetap ? genTet : genBuf); }
         else { id.setEnabled(true); id.setText(sp.getString("id", "")); }
     }
@@ -64,6 +65,46 @@ public class LoginActivity extends Activity {
     static String hash(String pw, String salt) throws Exception {
         MessageDigest md = MessageDigest.getInstance("SHA-256");
         return Base64.encodeToString(md.digest((salt + pw).getBytes("UTF-8")), Base64.NO_WRAP);
+    }
+
+    /** Kod backup akaun (ID, nama, lokasi, hash kata laluan). Kata laluan sebenar TIDAK disimpan. */
+    static String backupCode(SharedPreferences sp) {
+        try {
+            org.json.JSONObject o = new org.json.JSONObject();
+            for (String k : new String[]{"salt", "passhash", "id", "name", "site", "unit", "pk", "pkgroup"}) o.put(k, sp.getString(k, ""));
+            o.put("ronda", sp.getInt("ronda", 1));
+            return "GP1:" + Base64.encodeToString(o.toString().getBytes("UTF-8"), Base64.NO_WRAP);
+        } catch (Exception e) { return null; }
+    }
+
+    static boolean restore(SharedPreferences sp, String code) {
+        try {
+            code = code.trim();
+            if (!code.startsWith("GP1:")) return false;
+            org.json.JSONObject o = new org.json.JSONObject(new String(Base64.decode(code.substring(4), Base64.NO_WRAP), "UTF-8"));
+            if (o.optString("passhash").isEmpty() || o.optString("salt").isEmpty() || o.optString("id").isEmpty()) return false;
+            SharedPreferences.Editor ed = sp.edit().clear()
+                    .putString("salt", o.getString("salt")).putString("passhash", o.getString("passhash"))
+                    .putString("id", o.getString("id")).putString("name", o.optString("name")).putString("site", o.optString("site"))
+                    .putString("unit", o.optString("unit")).putString("pk", o.optString("pk", "Buffer")).putBoolean("loggedin", false);
+            if ("Tetap".equals(o.optString("pk"))) ed.putString("pkgroup", o.optString("pkgroup")).putInt("ronda", o.optInt("ronda", 1));
+            ed.apply();
+            return true;
+        } catch (Exception e) { return false; }
+    }
+
+    void showRestore() {
+        final EditText et = new EditText(this);
+        et.setHint("Tampal kod backup (GP1:...)");
+        et.setSingleLine(false);
+        new AlertDialog.Builder(this).setTitle("Pulihkan akaun")
+                .setMessage("Tampal kod backup dari Profil > SALIN KOD BACKUP (telefon lama / sebelum reinstall).")
+                .setView(et)
+                .setPositiveButton("Pulihkan", (d, w) -> {
+                    if (restore(sp, et.getText().toString())) { toast("Akaun dipulihkan. Log masuk dengan kata laluan anda."); register = false; render(); }
+                    else toast("Kod backup tidak sah");
+                })
+                .setNegativeButton("Batal", null).show();
     }
 
     void doRegister() {

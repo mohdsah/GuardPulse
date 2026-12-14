@@ -28,6 +28,10 @@
     <EditText android:id="@+id/pfOld" android:layout_width="match_parent" android:layout_height="52dp" android:hint="Kata laluan lama" android:inputType="textPassword" android:textColor="#FFFFFF" android:textColorHint="#6B8574" android:background="@drawable/edit_bg" android:paddingStart="16dp" android:layout_marginTop="6dp"/>
     <EditText android:id="@+id/pfNew" android:layout_width="match_parent" android:layout_height="52dp" android:hint="Kata laluan baharu" android:inputType="textPassword" android:textColor="#FFFFFF" android:textColorHint="#6B8574" android:background="@drawable/edit_bg" android:paddingStart="16dp" android:layout_marginTop="10dp"/>
 
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="BACKUP AKAUN" android:textColor="@color/silver" android:textSize="12sp" android:layout_marginTop="18dp"/>
+    <TextView android:id="@+id/pfBackup" android:layout_width="match_parent" android:layout_height="48dp" android:gravity="center" android:text="SALIN KOD BACKUP" android:textStyle="bold" android:layout_marginTop="6dp"/>
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Guna kod ini untuk pulihkan akaun selepas reinstall atau tukar telefon." android:textColor="#6B8574" android:textSize="11sp" android:layout_marginTop="4dp"/>
+
     <TextView android:id="@+id/pfSave" android:layout_width="match_parent" android:layout_height="56dp" android:gravity="center" android:text="SIMPAN" android:textColor="#04210F" android:textStyle="bold" android:background="@drawable/btn_in" android:layout_marginTop="20dp"/>
 </LinearLayout>
 </ScrollView>

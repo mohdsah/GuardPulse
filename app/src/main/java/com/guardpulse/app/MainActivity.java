@@ -207,15 +207,15 @@ public class MainActivity extends Activity implements LocationListener {
     }
 
     void share() {
-        String msg = "GuardPulse\nNama: " + sp.getString("name", "-") + "\nTempat: " + sp.getString("site", "-") + "\nShift: " + sp.getString("shift", "Malam")
-                + " / Rondan " + sp.getInt("ronda", 1) + "\n" + sp.getString("last", "Belum ada rekod.");
-        if (loc != null) msg += "\nhttps://maps.google.com/?q=" + loc.getLatitude() + "," + loc.getLongitude();
-        Intent i = new Intent(Intent.ACTION_SEND).putExtra(Intent.EXTRA_TEXT, msg).setPackage("com.whatsapp");
+        // Hantar gambar sahaja (tanpa kapsyen teks). Jika tiada gambar, hantar mesej ringkas sebagai ganti.
+        Intent i = new Intent(Intent.ACTION_SEND).setPackage("com.whatsapp");
         String ph = sp.getString("photo", null);
         if (ph != null && new File(ph).exists()) {
             i.setType("image/jpeg").putExtra(Intent.EXTRA_STREAM, FileProvider.getUriForFile(this, "com.guardpulse.app.fileprovider", new File(ph)))
                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        } else i.setType("text/plain");
+        } else {
+            i.setType("text/plain").putExtra(Intent.EXTRA_TEXT, sp.getString("last", "Belum ada rekod."));
+        }
         try { startActivity(i); } catch (Exception e) { i.setPackage(null); startActivity(Intent.createChooser(i, "Hantar")); }
     }
 
