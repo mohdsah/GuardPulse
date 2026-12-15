@@ -2,9 +2,9 @@
 
 Aplikasi Android untuk pengurusan ronda / patrol keselamatan (security guard patrol management).
 
-**Version:** 2.0 (versionCode 16)  
+**Version:** 2.1 (versionCode 17)  
 **Package:** `com.guardpulse.app`  
-**Min SDK:** 24 | **Target/Compile SDK:** 35
+**Min SDK:** 24 | **Target/Compile SDK:** 35 (CI/Play: 36)
 
 ## Ciri-ciri utama
 
@@ -29,18 +29,18 @@ Setiap push ke branch `main` akan:
 
 1. Pergi ke tab **Actions** di repo ini
 2. Klik workflow run yang berjaya
-3. Download artifact **GuardPulse-debug**
+3. Download artifact **GuardPulse-build**
 
-Atau buat **Release** (tag contoh: `v1.10`):
+Atau buat **Release** (tag contoh: `v2.1`):
 
 1. GitHub → Releases → Draft a new release
-2. Tag: `v1.10` (ikut versionName)
+2. Tag: `v2.1` (ikut versionName)
 3. Publish → workflow akan attach APK ke release tersebut
 4. App boleh detect & muat turun update secara automatik
 
 ### Trigger manual
 
-Actions → Build APK → Run workflow
+Actions → Build APK / AAB → Run workflow
 
 ## Auto-update dalam app
 
@@ -78,6 +78,7 @@ GuardPulse/
 Buka di **Android Studio** atau:
 
 ```bash
+export GP_KS_PASS=your_password
 ./gradlew assembleDebug
 ```
 
@@ -93,9 +94,25 @@ APK: `app/build/outputs/apk/debug/app-debug.apk`
 
 Repo: https://github.com/mohdsah/GuardPulse
 
-## Baharu dalam v2.0
+## Baharu dalam v2.1
 
 - Kamera dalam app (CameraX): lalai kamera depan, boleh tukar ke belakang; kamera sistem sebagai cadangan
 - Cap gambar dengan logo PIKM, susun atur dikemas
 - Galeri Gambar: lihat, hantar WhatsApp, padam (satu, banyak, atau lebih 30 hari)
 - Check Update dari GitHub Releases (dengan pemasangan automatik selepas muat turun)
+- Security: keystore password tidak lagi dalam source code
+
+## GitHub Secrets (wajib untuk CI build)
+
+Di repo → **Settings → Secrets and variables → Actions**, tambah:
+
+| Secret | Keterangan |
+|--------|------------|
+| `GP_KS_BASE64` | Isi fail `guardpulse.jks` diencode base64 (`base64 -w0 guardpulse.jks`) |
+| `GP_KS_PASS` | Password keystore |
+| `GP_KEY_ALIAS` | Alias key (biasanya `guardpulse`) |
+| `GP_KEY_PASS` | Password key (biasanya sama dengan store) |
+| `GOOGLE_SERVICES_JSON` | Isi penuh fail `google-services.json` |
+
+Setiap **push ke `main`** akan automatik build APK baharu (tab Actions → artifact **GuardPulse-build**).
+Untuk auto-update dalam app, buat **Release** dengan tag `v2.1` (ikut versionName).

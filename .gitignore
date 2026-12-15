@@ -21,7 +21,7 @@ release/
 build/
 **/build/
 
-# Local configuration file (sdk path, etc)
+# Local configuration
 local.properties
 
 # Android Studio
@@ -39,3 +39,13 @@ captures/
 
 # OS
 Thumbs.db
+
+# SECRETS — jangan commit
+*.jks
+*.keystore
+*.p12
+app/google-services.json
+app/guardpulse.jks
+
+# Code on the Go / IDE sync
+.cg/
