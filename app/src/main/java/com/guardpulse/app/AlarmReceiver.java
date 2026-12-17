@@ -124,6 +124,12 @@ public class AlarmReceiver extends BroadcastReceiver {
                 break;
         }
 
+        // Saluran _wa: IMPORTANCE_MAX supaya popup naik di atas WhatsApp
+        if (!"PREP".equals(type)) {
+            chId = chId + "_wa";
+            importance = NotificationManager.IMPORTANCE_MAX;
+        }
+
         if (Build.VERSION.SDK_INT >= 26) {
             NotificationChannel ch = new NotificationChannel(chId, chName, importance);
             ch.setDescription("Notifikasi GuardPulse untuk ronda dan shift");
@@ -146,7 +152,7 @@ public class AlarmReceiver extends BroadcastReceiver {
 
         String when = slot > 0 ? Ronda.fmt(slot) : "ujian";
         SharedPreferences spn = Ronda.prefs(c);
-        String nama = spn.getString("name", "Pengawal");
+        String nama = spn.getString("name", "Khamis le Kasimin");
         String idPk = spn.getString("id", "-");
         String site = spn.getString("site", "");
         String pkStatus = "Tetap".equals(spn.getString("pk", "Buffer")) ? "PK Tetap" : "Buffer";
@@ -220,14 +226,15 @@ public class AlarmReceiver extends BroadcastReceiver {
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
                 .setColor(color);
 
-        // Full-screen intent untuk popup lebih berkesan
+        // Full-screen intent + buka popup di atas WhatsApp / app lain
         if (!"PREP".equals(type)) {
-            Intent pu = new Intent(c, RondaPopupActivity.class).putExtra("type", type).putExtra("slot", slot)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            Intent pu = popupIntent(c, type, slot);
             int rc = "START".equals(type) ? 61 : "MASUK".equals(type) ? 63 : "BALIK".equals(type) ? 64 : 62;
             PendingIntent fs = PendingIntent.getActivity(c, rc, pu, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
             b.setFullScreenIntent(fs, true);
-            try { c.startActivity(pu); } catch (Exception ignored) { }
+            b.setContentIntent(fs);
+            if (Build.VERSION.SDK_INT < 26) b.setPriority(Notification.PRIORITY_MAX);
+            launchPopup(c, type, slot);
         }
 
         // Action buttons
@@ -237,7 +244,7 @@ public class AlarmReceiver extends BroadcastReceiver {
                     .putExtra("slot", slot);
             PendingIntent api = PendingIntent.getBroadcast(c, 50, a,
                     PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-            b.addAction(new Notification.Action.Builder(null, "✓ SELESAI RONDA", api).build());
+            b.addAction(new Notification.Action.Builder(null, "\u2713 SELESAI RONDA", api).build());
         }
 
         if ("BALIK".equals(type) && slot > 0) {
@@ -262,7 +269,7 @@ public class AlarmReceiver extends BroadcastReceiver {
         if (loud) {
             Intent st = new Intent(c, AlarmReceiver.class).putExtra("type", "STOP");
             PendingIntent stp = PendingIntent.getBroadcast(c, 53, st, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-            b.addAction(new Notification.Action.Builder(null, "🔇 STOP BUNYI", stp).build());
+            b.addAction(new Notification.Action.Builder(null, "\ud83d\udd07 STOP BUNYI", stp).build());
             b.setDeleteIntent(stp);
         }
 
@@ -273,11 +280,42 @@ public class AlarmReceiver extends BroadcastReceiver {
         Notification built = b.build();
         if (loud) {
             try {
-                AlarmSoundService.play(c, id, built, slot > 0 ? 300000 : 20000);
+                AlarmSoundService.play(c, id, built, slot > 0 ? 300000 : 20000, type, slot);
+                return true;
+            } catch (Exception ignored) { }
+        }
+        // MASUK / BALIK: FGS pendek supaya popup keluar di atas app lain
+        if (!"PREP".equals(type) && !loud) {
+            try {
+                AlarmSoundService.playPopupOnly(c, id, built, type, slot);
                 return true;
             } catch (Exception ignored) { }
         }
         nm.notify(id, built);
         return false;
+    }
+
+    static Intent popupIntent(Context c, String type, long slot) {
+        return new Intent(c, RondaPopupActivity.class)
+                .putExtra("type", type)
+                .putExtra("slot", slot)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
+                        | Intent.FLAG_ACTIVITY_CLEAR_TOP
+                        | Intent.FLAG_ACTIVITY_SINGLE_TOP
+                        | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
+                        | Intent.FLAG_ACTIVITY_NO_USER_ACTION);
+    }
+
+    /** Cuba buka popup walaupun WhatsApp / app lain sedang dibuka. */
+    static void launchPopup(Context c, String type, long slot) {
+        final Intent pu = popupIntent(c, type, slot);
+        Runnable tryOpen = () -> {
+            try { c.startActivity(pu); } catch (Exception ignored) { }
+        };
+        tryOpen.run();
+        android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper());
+        h.postDelayed(tryOpen, 400);
+        h.postDelayed(tryOpen, 1200);
+        h.postDelayed(tryOpen, 2500);
     }
 }
