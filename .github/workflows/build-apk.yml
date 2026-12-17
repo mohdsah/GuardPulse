@@ -26,13 +26,40 @@ jobs:
           distribution: 'temurin'
           cache: gradle
 
+      # setup-android@v3 rosak (Node 20 / cmdline-tools). Setup SDK secara manual.
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android packages (API 36)
+        shell: bash
         run: |
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"
+          set -euo pipefail
+          # Guna SDK preinstalled runner jika ada; jika tidak, pasang cmdline-tools
+          if [ -z "${ANDROID_HOME:-}" ]; then
+            if [ -d "$HOME/Android/Sdk" ]; then
+              export ANDROID_HOME="$HOME/Android/Sdk"
+            elif [ -d /usr/local/lib/android/sdk ]; then
+              export ANDROID_HOME=/usr/local/lib/android/sdk
+            else
+              export ANDROID_HOME="$HOME/android-sdk"
+              mkdir -p "$ANDROID_HOME/cmdline-tools"
+              cd /tmp
+              curl -fsSL -o cmdtools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+              unzip -q cmdtools.zip -d "$ANDROID_HOME/cmdline-tools"
+              mv "$ANDROID_HOME/cmdline-tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest"
+            fi
+          fi
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          # Cari sdkmanager
+          SM=$(find "$ANDROID_HOME" -type f -name sdkmanager 2>/dev/null | head -1 || true)
+          if [ -z "$SM" ]; then
+            echo "::error::sdkmanager tidak dijumpai di $ANDROID_HOME"
+            ls -la "$ANDROID_HOME" || true
+            exit 1
+          fi
+          echo "sdkmanager: $SM"
+          yes | "$SM" --licenses >/dev/null || true
+          "$SM" "platforms;android-36" "build-tools;36.0.0" "platform-tools" || \
+            "$SM" "platforms;android-35" "build-tools;35.0.0" "platform-tools"
 
       - name: Prepare keystore + Firebase config
         env:
@@ -71,7 +98,6 @@ jobs:
             echo "::error::Secret GP_KS_PASS wajib diset (password keystore)."
             exit 1
           fi
-          # Alias default: guardpulse
           export GP_KEY_ALIAS="${GP_KEY_ALIAS:-guardpulse}"
           export GP_KEY_PASS="${GP_KEY_PASS:-$GP_KS_PASS}"
 
@@ -79,8 +105,8 @@ jobs:
 
       - name: Verify signature + fingerprint
         run: |
-          APKSIGNER=$(ls $ANDROID_HOME/build-tools/*/apksigner | sort -V | tail -1)
-          $APKSIGNER verify --print-certs app/build/outputs/apk/release/app-release.apk | tee cert.txt
+          APKSIGNER=$(find "$ANDROID_HOME"/build-tools -type f -name apksigner 2>/dev/null | sort -V | tail -1)
+          "$APKSIGNER" verify --print-certs app/build/outputs/apk/release/app-release.apk | tee cert.txt
           cp app/build/outputs/apk/release/app-release.apk GuardPulse.apk
           cp app/build/outputs/bundle/play/app-play.aab GuardPulse-play.aab
           {
