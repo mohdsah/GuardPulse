@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:fillViewport="true" android:fitsSystemWindows="true">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:padding="20dp">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+        <TextView android:id="@+id/abBack" android:layout_width="44dp" android:layout_height="44dp"
+            android:gravity="center" android:text="←" android:textColor="@color/neon" android:textSize="26sp"/>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="TENTANG APLIKASI" android:textColor="@color/neon" android:textSize="20sp"
+            android:textStyle="bold" android:layout_marginStart="6dp"/>
+    </LinearLayout>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:gravity="center_horizontal" android:layout_marginTop="18dp">
+        <ImageView android:layout_width="120dp" android:layout_height="120dp"
+            android:scaleType="centerCrop" android:src="@drawable/logo"/>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="GuardPulse" android:textColor="#FFFFFF" android:textSize="26sp"
+            android:textStyle="bold" android:layout_marginTop="10dp"/>
+        <TextView android:id="@+id/abVersion" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textColor="@color/neon" android:textSize="13sp" android:layout_marginTop="2dp"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:gravity="center" android:textColor="@color/silver" android:textSize="14sp" android:layout_marginTop="10dp"
+            android:text="Pembantu kerja pengawal keselamatan: ronda, masuk dan pulang kerja, serta laporan harian."/>
+    </LinearLayout>
+
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="PEMBANGUN" android:textColor="@color/silver" android:textSize="12sp" android:layout_marginTop="22dp"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:background="@drawable/card_bg" android:padding="16dp" android:layout_marginTop="6dp">
+        <TextView android:id="@+id/abDev" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textColor="#FFFFFF" android:textSize="18sp" android:textStyle="bold"/>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="Pembangun bebas • Sabah, Malaysia" android:textColor="@color/silver" android:textSize="13sp"/>
+    </LinearLayout>
+
+    <TextView android:id="@+id/abGithub" android:layout_width="match_parent" android:layout_height="48dp"
+        android:gravity="center" android:text="GITHUB / LAPOR MASALAH" android:textStyle="bold" android:layout_marginTop="10dp"/>
+    <TextView android:id="@+id/abPrivacy" android:layout_width="match_parent" android:layout_height="48dp"
+        android:gravity="center" android:text="DASAR PRIVASI" android:textStyle="bold" android:layout_marginTop="10dp"/>
+
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center" android:text="© GuardPulse. Semua hak terpelihara."
+        android:textColor="#6B8574" android:textSize="11sp" android:layout_marginTop="22dp" android:layout_marginBottom="10dp"/>
+</LinearLayout>
+</ScrollView>
