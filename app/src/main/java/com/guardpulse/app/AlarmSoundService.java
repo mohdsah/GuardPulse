@@ -20,8 +20,27 @@ public class AlarmSoundService extends Service {
     final Handler h = new Handler(Looper.getMainLooper());
 
     static void play(Context c, int id, Notification n, int maxMs) {
+        play(c, id, n, maxMs, null, 0);
+    }
+
+    static void play(Context c, int id, Notification n, int maxMs, String popupType, long slot) {
         pendId = id; pendNotif = n; removeOnStop = false;
         Intent i = new Intent(c, AlarmSoundService.class).putExtra("max", maxMs);
+        if (popupType != null) {
+            i.putExtra("popupType", popupType).putExtra("slot", slot).putExtra("doPopup", true);
+        }
+        if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i); else c.startService(i);
+    }
+
+    /** FGS pendek hanya untuk buka popup di atas app lain (WhatsApp dsb.) tanpa bunyi panjang. */
+    static void playPopupOnly(Context c, int id, Notification n, String popupType, long slot) {
+        pendId = id; pendNotif = n; removeOnStop = false;
+        Intent i = new Intent(c, AlarmSoundService.class)
+                .putExtra("max", 8000)
+                .putExtra("silent", true)
+                .putExtra("doPopup", true)
+                .putExtra("popupType", popupType)
+                .putExtra("slot", slot);
         if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i); else c.startService(i);
     }
 
@@ -42,9 +61,25 @@ public class AlarmSoundService extends Service {
             if (Build.VERSION.SDK_INT >= 29) startForeground(pendId, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
             else startForeground(pendId, n);
         } catch (Exception e) { stopSelf(); return START_NOT_STICKY; }
+
         int max = i != null ? i.getIntExtra("max", 300000) : 300000;
-        startSound();
+        boolean silent = i != null && i.getBooleanExtra("silent", false);
         h.removeCallbacksAndMessages(null);
+        if (!silent) startSound();
+
+        // Dari FGS, activity start lebih berjaya di atas WhatsApp / app lain
+        if (i != null && i.getBooleanExtra("doPopup", false)) {
+            final String pt = i.getStringExtra("popupType");
+            final long slot = i.getLongExtra("slot", 0);
+            if (pt != null) {
+                Runnable open = () -> {
+                    try { startActivity(AlarmReceiver.popupIntent(this, pt, slot)); } catch (Exception ignored) { }
+                };
+                open.run();
+                h.postDelayed(open, 500);
+                h.postDelayed(open, 1500);
+            }
+        }
         h.postDelayed(this::stopSelf, max);
         return START_NOT_STICKY;
     }
