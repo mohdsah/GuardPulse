@@ -26,12 +26,10 @@ jobs:
           distribution: 'temurin'
           cache: gradle
 
-      # setup-android@v3 rosak (Node 20 / cmdline-tools). Setup SDK secara manual.
       - name: Setup Android SDK
         shell: bash
         run: |
           set -euo pipefail
-          # Guna SDK preinstalled runner jika ada; jika tidak, pasang cmdline-tools
           if [ -z "${ANDROID_HOME:-}" ]; then
             if [ -d "$HOME/Android/Sdk" ]; then
               export ANDROID_HOME="$HOME/Android/Sdk"
@@ -49,7 +47,6 @@ jobs:
           echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
           echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
-          # Cari sdkmanager
           SM=$(find "$ANDROID_HOME" -type f -name sdkmanager 2>/dev/null | head -1 || true)
           if [ -z "$SM" ]; then
             echo "::error::sdkmanager tidak dijumpai di $ANDROID_HOME"
@@ -66,27 +63,49 @@ jobs:
           GP_KS_BASE64: ${{ secrets.GP_KS_BASE64 }}
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: |
+          set -euo pipefail
           chmod +x gradlew || true
           [ -f ./gradlew ] || { echo "::error::gradlew tiada dalam repo."; exit 1; }
           [ -f ./gradle/wrapper/gradle-wrapper.jar ] || { echo "::error::gradle/wrapper/gradle-wrapper.jar tiada."; exit 1; }
 
-          if [ -n "$GP_KS_BASE64" ]; then
-            echo "$GP_KS_BASE64" | base64 -d > app/guardpulse.jks
-            echo "Keystore diambil dari Secret GP_KS_BASE64"
+          # --- Diagnostik secrets (panjang sahaja, bukan nilai) ---
+          KS_LEN=${#GP_KS_BASE64}
+          GS_LEN=${#GOOGLE_SERVICES_JSON}
+          echo "GP_KS_BASE64 length: $KS_LEN"
+          echo "GOOGLE_SERVICES_JSON length: $GS_LEN"
+
+          if [ "$KS_LEN" -lt 100 ]; then
+            echo "::error::Secret GP_KS_BASE64 kosong atau terlalu pendek (len=$KS_LEN)."
+            echo "Cara: base64 -w0 app/guardpulse.jks  → copy SEMUA output → paste ke secret."
+            exit 1
           fi
-          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
-            printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
-            echo "google-services.json diambil dari Secret GOOGLE_SERVICES_JSON"
+          if [ "$GS_LEN" -lt 50 ]; then
+            echo "::error::Secret GOOGLE_SERVICES_JSON kosong atau terlalu pendek (len=$GS_LEN)."
+            echo "Cara: buka app/google-services.json → Select All → Copy → paste ke secret."
+            exit 1
           fi
 
-          if [ ! -f app/guardpulse.jks ]; then
-            echo "::error::app/guardpulse.jks tiada. Set GitHub Secret GP_KS_BASE64 (base64 encode fail .jks)."
+          # Decode keystore (buang whitespace/newline)
+          printf '%s' "$GP_KS_BASE64" | tr -d ' \n\r\t' | base64 -d > app/guardpulse.jks
+          KS_SIZE=$(wc -c < app/guardpulse.jks)
+          echo "Decoded keystore size: $KS_SIZE bytes"
+          if [ "$KS_SIZE" -lt 100 ]; then
+            echo "::error::base64 decode gagal / fail .jks rosak (size=$KS_SIZE). Semak GP_KS_BASE64."
             exit 1
           fi
-          if [ ! -f app/google-services.json ]; then
-            echo "::error::app/google-services.json tiada. Set GitHub Secret GOOGLE_SERVICES_JSON."
+          # Semak magic bytes JKS/PKCS12
+          if ! file app/guardpulse.jks | grep -qiE 'Java|data|Key|PKCS'; then
+            echo "::warning::Fail keystore mungkin format pelik: $(file app/guardpulse.jks)"
+          fi
+
+          # Tulis google-services.json
+          printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
+          if ! head -c 1 app/google-services.json | grep -q '{'; then
+            echo "::error::GOOGLE_SERVICES_JSON nampak bukan JSON (mesti mula dengan { )."
             exit 1
           fi
+          echo "google-services.json size: $(wc -c < app/google-services.json) bytes"
+          echo "Prepare OK"
 
       - name: Build APK (debug + release) dan AAB (Play)
         env:
@@ -94,12 +113,13 @@ jobs:
           GP_KEY_ALIAS: ${{ secrets.GP_KEY_ALIAS }}
           GP_KEY_PASS: ${{ secrets.GP_KEY_PASS }}
         run: |
-          if [ -z "$GP_KS_PASS" ]; then
-            echo "::error::Secret GP_KS_PASS wajib diset (password keystore)."
+          if [ -z "${GP_KS_PASS:-}" ]; then
+            echo "::error::Secret GP_KS_PASS kosong. Isi password keystore."
             exit 1
           fi
           export GP_KEY_ALIAS="${GP_KEY_ALIAS:-guardpulse}"
           export GP_KEY_PASS="${GP_KEY_PASS:-$GP_KS_PASS}"
+          echo "Using alias: $GP_KEY_ALIAS"
 
           ./gradlew assembleDebug assembleRelease bundlePlay -Pgp.api=36 --stacktrace
 
