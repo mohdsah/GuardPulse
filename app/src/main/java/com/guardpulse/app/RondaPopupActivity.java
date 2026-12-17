@@ -23,7 +23,10 @@ public class RondaPopupActivity extends Activity {
         super.onCreate(b);
         if (Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(true); setTurnScreenOn(true); }
         else getWindow().addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);
-        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+                | WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD
+                | WindowManager.LayoutParams.FLAG_ALLOW_LOCK_WHILE_SCREEN_ON
+                | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN);
         setContentView(R.layout.activity_popup);
         icon = (TextView) findViewById(R.id.pIcon); title = (TextView) findViewById(R.id.pTitle); time = (TextView) findViewById(R.id.pTime);
         msg = (TextView) findViewById(R.id.pMsg); primary = (TextView) findViewById(R.id.pPrimary); close = (TextView) findViewById(R.id.pClose);
@@ -52,26 +55,26 @@ public class RondaPopupActivity extends Activity {
         close.setText("TUTUP");
         close.setOnClickListener(v -> finish());
         if (type.equals("BALIK")) {
-            icon.setText("🏠"); title.setText("MASA PULANG KERJA");
+            icon.setText("\ud83c\udfe0"); title.setText("MASA PULANG KERJA");
             msg.setText("Shift anda sudah tamat.\nJangan lupa tekan PULANG KERJA dan ambil gambar.");
-            primary.setText("🏠  PULANG KERJA");
+            primary.setText("\ud83c\udfe0  PULANG KERJA");
             primary.setOnClickListener(v -> { if (slot > 0) Ronda.ackBalik(this, slot); openMain("do_out", 4); });
             close.setOnClickListener(v -> { if (slot > 0) Ronda.ackBalik(this, slot); finish(); });
         } else if (type.equals("MASUK")) {
-            icon.setText("🟢"); title.setText("MASA MASUK KERJA");
+            icon.setText("\ud83d\udfe2"); title.setText("MASA MASUK KERJA");
             msg.setText("Hampir waktu mula duty.\nTekan MASUK KERJA dan ambil gambar.");
-            primary.setText("🟢  MASUK KERJA");
+            primary.setText("\ud83d\udfe2  MASUK KERJA");
             primary.setOnClickListener(v -> { if (slot > 0) Ronda.ackMasuk(this, slot); openMain("do_in", 5); });
             close.setOnClickListener(v -> { if (slot > 0) Ronda.ackMasuk(this, slot); finish(); });
         } else {
             boolean start = type.equals("START");
-            close.setText("🔇  DIAMKAN BUNYI");
+            close.setText("\ud83d\udd07  DIAMKAN BUNYI");
             close.setOnClickListener(v -> { AlarmSoundService.stop(this); finish(); });
-            icon.setText(start ? "🔔" : "⏰");
+            icon.setText(start ? "\ud83d\udd14" : "\u23f0");
             title.setText(start ? "MASA RONDA SEKARANG" : "RONDA BELUM SELESAI");
             if (slot > 0) {
                 msg.setText("Ronda " + Ronda.fmt(slot) + (start ? " bermula.\nSila mulakan rondaan." : " belum ditanda selesai.\nBuat rondaan dan tekan SELESAI."));
-                primary.setText("✔  TANDA RONDA SELESAI");
+                primary.setText("\u2714  TANDA RONDA SELESAI");
                 primary.setOnClickListener(v -> { Ronda.ack(this, slot); Toast.makeText(this, "Ronda " + Ronda.fmt(slot) + " selesai", Toast.LENGTH_SHORT).show(); finish(); });
             } else {
                 msg.setText("Ini ujian popup ronda.");
