@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- Tidak guna Advertising ID: elak pengisytiharan iklan di Play Console -->
+    <uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove"/>
     <uses-permission android:name="android.permission.CAMERA"/>
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
@@ -19,7 +22,7 @@
         <package android:name="com.whatsapp"/>
         <intent><action android:name="android.media.action.IMAGE_CAPTURE"/></intent>
     </queries>
-    <application android:allowBackup="true" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher"
+    <application android:allowBackup="false" android:usesCleartextTraffic="false" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher"
         android:label="GuardPulse" android:theme="@style/Theme.GP">
         <activity android:name=".SplashActivity" android:exported="true" android:theme="@style/Theme.GP">
             <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
@@ -32,6 +35,7 @@
         <activity android:name=".CameraActivity" android:exported="false" android:screenOrientation="portrait"/>
         <activity android:name=".GalleryActivity" android:exported="false"/>
         <activity android:name=".ReportActivity" android:exported="false" android:windowSoftInputMode="adjustResize"/>
+        <activity android:name=".AboutActivity" android:exported="false"/>
         <activity android:name=".ProfileActivity" android:exported="false" android:windowSoftInputMode="adjustResize"/>
         <provider android:name="androidx.core.content.FileProvider" android:authorities="com.guardpulse.app.fileprovider"
             android:exported="false" android:grantUriPermissions="true">
