@@ -6,7 +6,7 @@ plugins {
 // ---------------------------------------------------------------------------
 // Keystore: JANGAN commit password atau .jks ke Git.
 // CI: set Secrets GP_KS_BASE64, GP_KS_PASS, GP_KEY_ALIAS, GP_KEY_PASS
-// Local: export GP_KS_PASS=... (dan letak app/guardpulse.jks secara lokal)
+// Local: export GP_KS_PASS=... dan letak app/guardpulse.jks secara lokal sahaja
 // ---------------------------------------------------------------------------
 def ksFilePath = System.getenv("GP_KS_FILE") ?: "guardpulse.jks"
 def ksFile  = file(ksFilePath)
@@ -48,7 +48,6 @@ android {
     }
     buildTypes {
         debug {
-            // Hanya guna signing jika keystore + password ada
             if (ksFile.exists() && ksPass) {
                 signingConfig signingConfigs.guardpulse
             }
@@ -59,7 +58,6 @@ android {
             }
             minifyEnabled false
         }
-        // Versi Google Play: tiada self-update
         play {
             initWith release
             if (ksFile.exists() && ksPass) {
